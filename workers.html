@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Workers - Mangaluru Workers Hub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<script src="auth.js"></script>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-hands-helping"></i>
+                <span>Mangaluru<strong>Workers</strong></span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html"><i class="fas fa-home"></i> Home</a>
+                <a href="workers.html" class="active"><i class="fas fa-hard-hat"></i> Find Workers</a>
+                <a href="owners.html"><i class="fas fa-briefcase"></i> Job Board</a>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="workers.html" class="active"><i class="fas fa-hard-hat"></i> Find Workers</a>
+            <a href="owners.html"><i class="fas fa-briefcase"></i> Job Board</a>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1><i class="fas fa-hard-hat"></i> Find Local Workers</h1>
+            <p>Browse categories and find skilled workers in Mangaluru</p>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Categories</span>
+                <h2>Select a Category</h2>
+                <p>Click on a category to see available workers, or describe your need using AI</p>
+            </div>
+
+            <!-- AI Smart Worker Finder -->
+            <div class="ai-finder-box">
+                <div class="ai-finder-header">
+                    <span class="ai-pill"><i class="fas fa-wand-magic-sparkles"></i> AI Smart Finder</span>
+                    <span class="ai-finder-hint">Try: "Bathroom tap leaking in Falnir" or "Coconut climber in Kadri under ₹500"</span>
+                </div>
+                <form class="ai-finder-form" onsubmit="runAiWorkerFinder(event)">
+                    <input type="text" id="aiFinderInput" placeholder="Describe what work you need in Mangaluru...">
+                    <button type="submit" class="btn btn-primary" id="aiFinderBtn">
+                        <i class="fas fa-wand-magic-sparkles"></i> AI Match
+                    </button>
+                </form>
+                <div id="aiFinderResults" class="ai-finder-results" style="display:none;">
+                    <div class="ai-finder-meta">
+                        <span id="aiFinderExplanation"></span>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="clearAiFinder()">Clear</button>
+                    </div>
+                    <div class="workers-grid" id="aiMatchedWorkersGrid"></div>
+                </div>
+            </div>
+
+            <div class="categories-full-grid" id="categoriesFullGrid">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Workers List (shown when category clicked) -->
+    <section class="section workers-section" id="workersSection" style="display:none;">
+        <div class="container">
+            <div class="workers-header">
+                <div>
+                    <button class="btn btn-outline btn-sm" onclick="hideWorkers()">
+                        <i class="fas fa-arrow-left"></i> All Categories
+                    </button>
+                    <h2 id="categoryTitle" class="mt-1"></h2>
+                    <p id="categoryDesc"></p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddWorkerModal()">
+                    <i class="fas fa-user-plus"></i> Add Worker
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="workerSearch" placeholder="Search workers by name..." oninput="filterWorkers()">
+            </div>
+
+            <div class="workers-grid" id="workersGrid">
+                <!-- Filled by JS -->
+            </div>
+            <div class="no-workers" id="noWorkers" style="display:none;">
+                <i class="fas fa-user-slash"></i>
+                <h3>No Workers Found</h3>
+                <p>Be the first to register in this category!</p>
+                <button class="btn btn-primary" onclick="openAddWorkerModal()">
+                    <i class="fas fa-user-plus"></i> Add Worker
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Worker Modal -->
+    <div class="modal-overlay" id="addWorkerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> Register New Worker</h3>
+                <button class="modal-close" onclick="closeAddWorkerModal()">&times;</button>
+            </div>
+            <form id="addWorkerForm" onsubmit="addWorker(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Full Name *</label>
+                    <input type="text" id="workerName" required placeholder="Enter worker's full name">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> Phone Number *</label>
+                    <input type="tel" id="workerPhone" required placeholder="Enter 10-digit phone number" pattern="[0-9]{10}">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-list"></i> Category *</label>
+                    <select id="workerCategory" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-camera"></i> Photo</label>
+                    <div class="photo-upload" id="photoUpload">
+                        <input type="file" id="workerPhoto" accept="image/*" onchange="previewPhoto(event)" hidden>
+                        <div class="photo-preview" id="photoPreview" onclick="document.getElementById('workerPhoto').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Click to upload photo</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Area / Location</label>
+                    <input type="text" id="workerLocation" placeholder="e.g., Kadri, Bejai, Kankanady">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-rupee-sign"></i> Daily Rate (₹)</label>
+                    <input type="number" id="workerRate" placeholder="e.g., 500">
+                </div>
+                <div class="form-group">
+                    <div class="ai-label-row">
+                        <label><i class="fas fa-align-left"></i> Description / Services</label>
+                        <button type="button" class="btn-ai-inline" id="aiWorkerDescBtn" onclick="generateWorkerDescWithAi()">
+                            <i class="fas fa-wand-magic-sparkles"></i> AI Write Description
+                        </button>
+                    </div>
+                    <textarea id="workerDesc" rows="3" placeholder="Describe skills, experience, and services offered..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeAddWorkerModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Register Worker
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Worker Detail Modal -->
+    <div class="modal-overlay" id="workerDetailModal">
+        <div class="modal modal-detail">
+            <button class="modal-close" onclick="closeWorkerDetail()">&times;</button>
+            <div id="workerDetailContent">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 MangaluruWorkers. All rights reserved. Made with ❤️ for Mangaluru</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="ai.js"></script>
+    <script>
+        let currentCategory = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            populateCategorySelect();
+            
+            // Check if URL hash points to a category
+            if (window.location.hash) {
+                const catId = window.location.hash.substring(1);
+                if (catId === 'addWorker') {
+                    openAddWorkerModal();
+                } else {
+                    showWorkers(catId);
+                }
+            }
+        });
+
+        function renderCategories() {
+            const grid = document.getElementById('categoriesFullGrid');
+            grid.innerHTML = '';
+            const categories = getCategories();
+            categories.forEach(cat => {
+                const count = getWorkersByCategory(cat.id).length;
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.onclick = () => showWorkers(cat.id);
+                card.innerHTML = `
+                    <div class="cat-icon-lg">${cat.icon}</div>
+                    <h3>${cat.name}</h3>
+                    <p>${cat.description}</p>
+                    <span class="cat-badge">${count} worker${count !== 1 ? 's' : ''}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function showWorkers(categoryId) {
+            currentCategory = categoryId;
+            const cat = getCategories().find(c => c.id === categoryId);
+            if (!cat) return;
+
+            document.getElementById('categoryTitle').textContent = cat.icon + ' ' + cat.name;
+            document.getElementById('categoryDesc').textContent = cat.description;
+            document.getElementById('workersSection').style.display = 'block';
+            setTimeout(() => {
+                const section = document.getElementById('workersSection');
+                const navHeight = document.querySelector('.navbar').offsetHeight;
+                const top = section.getBoundingClientRect().top + window.scrollY - navHeight - 15;
+                window.scrollTo({ top, behavior: 'smooth' });
+            }, 100);
+
+            renderWorkerCards(categoryId);
+        }
+
+        function renderWorkerCards(categoryId) {
+            const grid = document.getElementById('workersGrid');
+            const noWorkers = document.getElementById('noWorkers');
+            const searchVal = document.getElementById('workerSearch').value.toLowerCase();
+            
+            let workers = getWorkersByCategory(categoryId);
+            if (searchVal) {
+                workers = workers.filter(w => w.name.toLowerCase().includes(searchVal));
+            }
+
+            grid.innerHTML = '';
+            if (workers.length === 0) {
+                noWorkers.style.display = 'flex';
+                grid.style.display = 'none';
+            } else {
+                noWorkers.style.display = 'none';
+                grid.style.display = 'grid';
+                workers.forEach(w => {
+                    const card = document.createElement('div');
+                    card.className = 'worker-card';
+                    card.onclick = () => showWorkerDetail(w);
+                    card.innerHTML = `
+                        <div class="worker-photo">
+                            ${w.photo ? `<img src="${w.photo}" alt="${w.name}">` : `<div class="worker-avatar">${w.name.charAt(0).toUpperCase()}</div>`}
+                        </div>
+                        <div class="worker-info">
+                            <h3>${w.name}</h3>
+                            ${w.location ? `<p class="worker-location"><i class="fas fa-map-marker-alt"></i> ${w.location}</p>` : ''}
+                            ${w.rate ? `<p class="worker-rate"><i class="fas fa-rupee-sign"></i> ${w.rate}/day</p>` : ''}
+                            <p class="worker-desc">${w.description || 'No description provided'}</p>
+                            <div class="worker-actions">
+                                <a href="tel:${w.phone}" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">
+                                    <i class="fas fa-phone"></i> Call
+                                </a>
+                                <button class="btn btn-outline btn-sm">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+        }
+
+        function hideWorkers() {
+            document.getElementById('workersSection').style.display = 'none';
+            currentCategory = null;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterWorkers() {
+            if (currentCategory) renderWorkerCards(currentCategory);
+        }
+
+        function populateCategorySelect() {
+            const select = document.getElementById('workerCategory');
+            getCategories().forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat.id;
+                opt.textContent = cat.name;
+                select.appendChild(opt);
+            });
+        }
+
+        function openAddWorkerModal() {
+            document.getElementById('addWorkerModal').classList.add('active');
+            if (currentCategory) {
+                document.getElementById('workerCategory').value = currentCategory;
+            }
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddWorkerModal() {
+            document.getElementById('addWorkerModal').classList.remove('active');
+            document.getElementById('addWorkerForm').reset();
+            document.getElementById('photoPreview').innerHTML = '<i class="fas fa-cloud-upload-alt"></i><span>Click to upload photo</span>';
+            document.body.style.overflow = '';
+        }
+
+        function previewPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('photoPreview').innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addWorker(event) {
+            event.preventDefault();
+            const photoInput = document.getElementById('workerPhoto');
+            const name = document.getElementById('workerName').value.trim();
+            const phone = document.getElementById('workerPhone').value.trim();
+            const category = document.getElementById('workerCategory').value;
+            const location = document.getElementById('workerLocation').value.trim();
+            const rate = document.getElementById('workerRate').value;
+            const description = document.getElementById('workerDesc').value.trim();
+
+            const worker = {
+                id: Date.now().toString(),
+                name, phone, category, location, rate, description,
+                photo: '',
+                createdAt: new Date().toISOString()
+            };
+
+            if (photoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    worker.photo = e.target.result;
+                    saveWorker(worker);
+                };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                saveWorker(worker);
+            }
+        }
+
+        function saveWorker(worker) {
+            const workers = JSON.parse(localStorage.getItem('workers') || '[]');
+            workers.push(worker);
+            localStorage.setItem('workers', JSON.stringify(workers));
+            
+            closeAddWorkerModal();
+            renderCategories();
+            if (currentCategory) {
+                renderWorkerCards(currentCategory);
+            }
+            showToast('Worker registered successfully! ✅');
+        }
+
+        function showWorkerDetail(worker) {
+            const cat = getCategories().find(c => c.id === worker.category);
+            document.getElementById('workerDetailContent').innerHTML = `
+                <div class="detail-header">
+                    <div class="detail-photo">
+                        ${worker.photo ? `<img src="${worker.photo}" alt="${worker.name}">` : `<div class="worker-avatar-lg">${worker.name.charAt(0).toUpperCase()}</div>`}
+                    </div>
+                    <div class="detail-info">
+                        <h2>${worker.name}</h2>
+                        <span class="detail-category">${cat ? cat.icon + ' ' + cat.name : ''}</span>
+                        ${worker.location ? `<p><i class="fas fa-map-marker-alt"></i> ${worker.location}, Mangaluru</p>` : ''}
+                        ${worker.rate ? `<p class="detail-rate"><i class="fas fa-rupee-sign"></i> ${worker.rate}/day</p>` : ''}
+                    </div>
+                </div>
+                <div class="detail-body">
+                    ${worker.description ? `
+                        <div class="detail-section">
+                            <h4><i class="fas fa-info-circle"></i> About</h4>
+                            <p>${worker.description}</p>
+                        </div>
+                    ` : ''}
+                    <div class="detail-section">
+                        <h4><i class="fas fa-phone-alt"></i> Contact</h4>
+                        <div class="detail-contact">
+                            <a href="tel:${worker.phone}" class="btn btn-primary">
+                                <i class="fas fa-phone"></i> Call ${worker.phone}
+                            </a>
+                            <a href="https://wa.me/91${worker.phone}" target="_blank" class="btn btn-whatsapp">
+                                <i class="fab fa-whatsapp"></i> WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-footer">
+                    <button class="btn btn-danger btn-sm" onclick="deleteWorker('${worker.id}')">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                </div>
+            `;
+            document.getElementById('workerDetailModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeWorkerDetail() {
+            document.getElementById('workerDetailModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function deleteWorker(id) {
+            if (confirm('Are you sure you want to remove this worker?')) {
+                let workers = JSON.parse(localStorage.getItem('workers') || '[]');
+                workers = workers.filter(w => w.id !== id);
+                localStorage.setItem('workers', JSON.stringify(workers));
+                closeWorkerDetail();
+                renderCategories();
+                if (currentCategory) renderWorkerCards(currentCategory);
+                showToast('Worker removed successfully');
+            }
+        }
+
+        async function runAiWorkerFinder(event) {
+            event.preventDefault();
+            const input = document.getElementById('aiFinderInput');
+            const query = input.value.trim();
+            if (!query) {
+                showToast('Please describe what worker you need');
+                return;
+            }
+
+            const btn = document.getElementById('aiFinderBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Matching...';
+
+            try {
+                const res = await aiSmartFindWorkers(query);
+                const resultsBox = document.getElementById('aiFinderResults');
+                const expEl = document.getElementById('aiFinderExplanation');
+                const grid = document.getElementById('aiMatchedWorkersGrid');
+
+                expEl.textContent = res.explanation;
+                grid.innerHTML = '';
+
+                if (res.matches.length === 0) {
+                    grid.innerHTML = '<p class="ai-empty-note">No direct matches yet. Try choosing one of the categories below or posting on the Job Board.</p>';
+                } else {
+                    res.matches.forEach(({ worker: w, reasons }) => {
+                        const cat = getCategories().find(c => c.id === w.category);
+                        const card = document.createElement('div');
+                        card.className = 'worker-card';
+                        card.onclick = () => showWorkerDetail(w);
+                        const esc = window.escapeAiHtml || (s => s);
+                        card.innerHTML = `
+                            <div class="worker-photo">
+                                ${w.photo ? `<img src="${esc(w.photo)}" alt="${esc(w.name)}">` : `<div class="worker-avatar">${esc(w.name.charAt(0).toUpperCase())}</div>`}
+                            </div>
+                            <div class="worker-info">
+                                <span class="ai-match-badge">${cat ? cat.icon + ' ' + esc(cat.name) : ''}${reasons.length ? ' · ' + esc(reasons[0]) : ''}</span>
+                                <h3>${esc(w.name)}</h3>
+                                ${w.location ? `<p class="worker-location"><i class="fas fa-map-marker-alt"></i> ${esc(w.location)}</p>` : ''}
+                                ${w.rate ? `<p class="worker-rate"><i class="fas fa-rupee-sign"></i> ${esc(w.rate)}/day</p>` : ''}
+                                <p class="worker-desc">${esc(w.description || 'No description provided')}</p>
+                                <div class="worker-actions">
+                                    <a href="tel:${esc(w.phone)}" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">
+                                        <i class="fas fa-phone"></i> Call
+                                    </a>
+                                    <button type="button" class="btn btn-outline btn-sm">
+                                        <i class="fas fa-eye"></i> View
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                }
+
+                resultsBox.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> AI Match';
+            }
+        }
+
+        function clearAiFinder() {
+            document.getElementById('aiFinderInput').value = '';
+            document.getElementById('aiFinderResults').style.display = 'none';
+            document.getElementById('aiMatchedWorkersGrid').innerHTML = '';
+        }
+
+        async function generateWorkerDescWithAi() {
+            const category = document.getElementById('workerCategory').value;
+            if (!category) {
+                showToast('Select a Category first so AI can write the description');
+                document.getElementById('workerCategory').focus();
+                return;
+            }
+            const btn = document.getElementById('aiWorkerDescBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Writing...';
+
+            try {
+                const res = await aiGenerateWorkerDescription({
+                    name: document.getElementById('workerName').value.trim(),
+                    category,
+                    location: document.getElementById('workerLocation').value.trim(),
+                    rate: document.getElementById('workerRate').value.trim(),
+                    currentDesc: document.getElementById('workerDesc').value.trim()
+                });
+                document.getElementById('workerDesc').value = res.description;
+                showToast('Description generated with AI ✨');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> AI Write Description';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Board - Mangaluru Workers Hub</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<script src="auth.js"></script>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-hands-helping"></i>
+                <span>Mangaluru<strong>Workers</strong></span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html"><i class="fas fa-home"></i> Home</a>
+                <a href="workers.html"><i class="fas fa-hard-hat"></i> Find Workers</a>
+                <a href="owners.html" class="active"><i class="fas fa-briefcase"></i> Job Board</a>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="workers.html"><i class="fas fa-hard-hat"></i> Find Workers</a>
+            <a href="owners.html" class="active"><i class="fas fa-briefcase"></i> Job Board</a>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header page-header-owner">
+        <div class="container">
+            <h1><i class="fas fa-briefcase"></i> Job Board</h1>
+            <p>Post job vacancies or find work opportunities in Mangaluru</p>
+        </div>
+    </section>
+
+    <!-- Post Job & Jobs List -->
+    <section class="section">
+        <div class="container">
+            <div class="owner-layout">
+                <!-- Post Job Form -->
+                <div class="post-job-card" id="postJobCard">
+                    <h3><i class="fas fa-plus-circle"></i> Post a New Job</h3>
+                    <form id="postJobForm" onsubmit="postJob(event)">
+                        <div class="form-group">
+                            <label><i class="fas fa-heading"></i> Job Title *</label>
+                            <input type="text" id="jobTitle" required placeholder="e.g., Need a Painter for 2BHK House">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-list"></i> Worker Category *</label>
+                            <select id="jobCategory" required>
+                                <option value="">Select Required Worker Type</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <div class="ai-label-row">
+                                <label><i class="fas fa-align-left"></i> Job Description *</label>
+                                <button type="button" class="btn-ai-inline" id="aiJobDraftBtn" onclick="autoFillJobWithAi()">
+                                    <i class="fas fa-wand-magic-sparkles"></i> AI Auto-Fill
+                                </button>
+                            </div>
+                            <textarea id="jobDescription" required rows="4" placeholder="Describe the work needed, timings, etc..."></textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-map-marker-alt"></i> Location *</label>
+                                <input type="text" id="jobLocation" required placeholder="e.g., Kadri">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-rupee-sign"></i> Budget (₹)</label>
+                                <input type="text" id="jobBudget" placeholder="e.g., 500-1000/day">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-user"></i> Contact Name *</label>
+                                <input type="text" id="jobContactName" required placeholder="Your name">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-phone"></i> Contact Phone *</label>
+                                <input type="tel" id="jobContactPhone" required placeholder="10-digit phone" pattern="[0-9]{10}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-clock"></i> Urgency</label>
+                            <select id="jobUrgency">
+                                <option value="normal">Normal</option>
+                                <option value="urgent">Urgent - Need ASAP</option>
+                                <option value="flexible">Flexible - Anytime this week</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-paper-plane"></i> Post Job
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Jobs List -->
+                <div class="jobs-list-section">
+                    <div class="jobs-header">
+                        <h3><i class="fas fa-clipboard-list"></i> Recent Job Postings</h3>
+                        <div class="jobs-filter">
+                            <select id="jobFilter" onchange="filterJobs()">
+                                <option value="all">All Categories</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="jobs-list" id="jobsList">
+                        <!-- Filled by JS -->
+                    </div>
+                    <div class="no-jobs" id="noJobs" style="display:none;">
+                        <i class="fas fa-clipboard"></i>
+                        <h3>No Job Postings Yet</h3>
+                        <p>Be the first to post a job requirement!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 MangaluruWorkers. All rights reserved. Made with ❤️ for Mangaluru</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="ai.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            populateJobCategorySelect();
+            applyAiPrefillFromUrl();
+            renderJobs();
+        });
+
+        function populateJobCategorySelect() {
+            const select = document.getElementById('jobCategory');
+            const filter = document.getElementById('jobFilter');
+            getCategories().forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat.id;
+                opt.textContent = cat.name;
+                select.appendChild(opt);
+
+                const fOpt = document.createElement('option');
+                fOpt.value = cat.id;
+                fOpt.textContent = cat.name;
+                filter.appendChild(fOpt);
+            });
+        }
+
+        function postJob(event) {
+            event.preventDefault();
+            const job = {
+                id: Date.now().toString(),
+                title: document.getElementById('jobTitle').value.trim(),
+                category: document.getElementById('jobCategory').value,
+                description: document.getElementById('jobDescription').value.trim(),
+                location: document.getElementById('jobLocation').value.trim(),
+                budget: document.getElementById('jobBudget').value.trim(),
+                contactName: document.getElementById('jobContactName').value.trim(),
+                contactPhone: document.getElementById('jobContactPhone').value.trim(),
+                urgency: document.getElementById('jobUrgency').value,
+                createdAt: new Date().toISOString(),
+                status: 'open'
+            };
+
+            const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+            jobs.unshift(job);
+            localStorage.setItem('jobs', JSON.stringify(jobs));
+
+            document.getElementById('postJobForm').reset();
+            renderJobs();
+            showToast('Job posted successfully! ✅');
+        }
+
+        function renderJobs() {
+            const list = document.getElementById('jobsList');
+            const noJobs = document.getElementById('noJobs');
+            const filterVal = document.getElementById('jobFilter').value;
+            
+            let jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+            if (filterVal !== 'all') {
+                jobs = jobs.filter(j => j.category === filterVal);
+            }
+
+            list.innerHTML = '';
+            if (jobs.length === 0) {
+                noJobs.style.display = 'flex';
+                list.style.display = 'none';
+            } else {
+                noJobs.style.display = 'none';
+                list.style.display = 'flex';
+                jobs.forEach(job => {
+                    const cat = getCategories().find(c => c.id === job.category);
+                    const timeAgo = getTimeAgo(job.createdAt);
+                    const urgencyClass = job.urgency === 'urgent' ? 'urgent' : job.urgency === 'flexible' ? 'flexible' : '';
+                    const urgencyLabel = job.urgency === 'urgent' ? '🔴 Urgent' : job.urgency === 'flexible' ? '🟢 Flexible' : '🟡 Normal';
+
+                    const card = document.createElement('div');
+                    card.className = `job-card ${urgencyClass}`;
+                    card.innerHTML = `
+                        <div class="job-top">
+                            <div class="job-meta">
+                                <span class="job-category-badge">${cat ? cat.icon + ' ' + cat.name : job.category}</span>
+                                <span class="job-urgency ${urgencyClass}">${urgencyLabel}</span>
+                            </div>
+                            <span class="job-time"><i class="fas fa-clock"></i> ${timeAgo}</span>
+                        </div>
+                        <h3 class="job-title">${job.title}</h3>
+                        <p class="job-desc">${job.description}</p>
+                        <div class="job-details">
+                            <span><i class="fas fa-map-marker-alt"></i> ${job.location}</span>
+                            ${job.budget ? `<span><i class="fas fa-rupee-sign"></i> ${job.budget}</span>` : ''}
+                        </div>
+                        <div class="job-contact">
+                            <span class="job-poster"><i class="fas fa-user"></i> ${job.contactName}</span>
+                            <div class="job-actions">
+                                <button type="button" class="btn btn-outline btn-sm" onclick="toggleJobMatches('${job.id}')">
+                                    <i class="fas fa-wand-magic-sparkles"></i> Match Workers
+                                </button>
+                                <a href="tel:${job.contactPhone}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-phone"></i> Call
+                                </a>
+                                <a href="https://wa.me/91${job.contactPhone}" target="_blank" class="btn btn-whatsapp btn-sm">
+                                    <i class="fab fa-whatsapp"></i> WA
+                                </a>
+                                <button class="btn btn-danger btn-sm" onclick="deleteJob('${job.id}')" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="job-ai-matches" id="jobMatches-${job.id}" style="display:none;"></div>
+                    `;
+                    list.appendChild(card);
+                });
+            }
+        }
+
+        function filterJobs() {
+            renderJobs();
+        }
+
+        function deleteJob(id) {
+            if (confirm('Are you sure you want to delete this job posting?')) {
+                let jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+                jobs = jobs.filter(j => j.id !== id);
+                localStorage.setItem('jobs', JSON.stringify(jobs));
+                renderJobs();
+                showToast('Job posting deleted');
+            }
+        }
+
+        function applyAiPrefillFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const title = params.get('aiTitle');
+            const category = params.get('aiCategory');
+            const location = params.get('aiLocation');
+            if (title) document.getElementById('jobTitle').value = title;
+            if (category) document.getElementById('jobCategory').value = category;
+            if (location) document.getElementById('jobLocation').value = location;
+            if (title || category) {
+                autoFillJobWithAi();
+            }
+        }
+
+        async function autoFillJobWithAi() {
+            const titleEl = document.getElementById('jobTitle');
+            const catEl = document.getElementById('jobCategory');
+            const descEl = document.getElementById('jobDescription');
+            const locEl = document.getElementById('jobLocation');
+            const budgetEl = document.getElementById('jobBudget');
+            const urgencyEl = document.getElementById('jobUrgency');
+
+            if (!titleEl.value.trim() && !catEl.value && !descEl.value.trim()) {
+                showToast('Enter a Job Title or select a Category first');
+                titleEl.focus();
+                return;
+            }
+
+            const btn = document.getElementById('aiJobDraftBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Filling...';
+
+            try {
+                const draft = await aiGenerateJobDraft({
+                    title: titleEl.value.trim(),
+                    category: catEl.value,
+                    location: locEl.value.trim(),
+                    budget: budgetEl.value.trim(),
+                    description: descEl.value.trim()
+                });
+
+                if (draft.title && !titleEl.value.trim()) titleEl.value = draft.title;
+                if (draft.category && !catEl.value) catEl.value = draft.category;
+                if (draft.location && !locEl.value.trim()) locEl.value = draft.location;
+                if (draft.description) descEl.value = draft.description;
+                if (draft.budget && !budgetEl.value.trim()) budgetEl.value = draft.budget;
+                if (draft.urgency) urgencyEl.value = draft.urgency;
+
+                showToast('Job details drafted with AI ✨');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> AI Auto-Fill';
+            }
+        }
+
+        function toggleJobMatches(jobId) {
+            const box = document.getElementById(`jobMatches-${jobId}`);
+            if (!box) return;
+            if (box.style.display === 'block') {
+                box.style.display = 'none';
+                return;
+            }
+
+            const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+
+            const matches = aiMatchWorkersForJob(job);
+            const esc = window.escapeAiHtml || (s => s);
+
+            if (matches.length === 0) {
+                box.innerHTML = `<div class="job-ai-empty">No registered workers found in this category yet. <a href="workers.html#${esc(job.category)}">Browse workers</a></div>`;
+            } else {
+                box.innerHTML = `
+                    <div class="job-ai-title"><i class="fas fa-wand-magic-sparkles"></i> AI Recommended Workers (${matches.length})</div>
+                    <div class="job-ai-list">
+                        ${matches.map(w => `
+                            <div class="job-ai-worker">
+                                <div>
+                                    <strong>${esc(w.name)}</strong>
+                                    <span>${esc(w.location || 'Mangaluru')}${w.rate ? ' · ₹' + esc(w.rate) + '/day' : ''}</span>
+                                </div>
+                                <a href="tel:${esc(w.phone)}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-phone"></i> Call
+                                </a>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            box.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

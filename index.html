@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mangaluru Workers Hub - Find Local Workers & Jobs</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<script src="auth.js"></script>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-hands-helping"></i>
+                <span>Mangaluru<strong>Workers</strong></span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="active"><i class="fas fa-home"></i> Home</a>
+                <a href="workers.html"><i class="fas fa-hard-hat"></i> Find Workers</a>
+                <a href="owners.html"><i class="fas fa-briefcase"></i> Job Board</a>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="index.html" class="active"><i class="fas fa-home"></i> Home</a>
+            <a href="workers.html"><i class="fas fa-hard-hat"></i> Find Workers</a>
+            <a href="owners.html"><i class="fas fa-briefcase"></i> Job Board</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-badge">🌴 Serving Mangaluru & Surrounding Areas</div>
+            <h1>Find Trusted <span class="highlight">Local Workers</span> in Mangaluru</h1>
+            <p>Connect with skilled workers for all your needs — from coconut tree climbing to home cleaning. Post jobs and find the right person today!</p>
+            <div class="hero-buttons">
+                <a href="workers.html" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search"></i> Find Workers
+                </a>
+                <a href="owners.html" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-plus-circle"></i> Post a Job
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number" id="workerCount">50+</span>
+                    <span class="stat-label">Workers</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="stat-number">15+</span>
+                    <span class="stat-label">Categories</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="stat-number" id="jobCount">20+</span>
+                    <span class="stat-label">Job Posts</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Preview -->
+    <section class="section categories-preview">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Popular Categories</span>
+                <h2>Browse Worker Categories</h2>
+                <p>Find the right skilled worker for your needs in Mangaluru</p>
+            </div>
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Filled by JS -->
+            </div>
+            <div class="center-action">
+                <a href="workers.html" class="btn btn-outline">
+                    View All Categories <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">How It Works</span>
+                <h2>Easy Steps to Get Started</h2>
+                <p>Whether you're a worker or an owner, getting started is simple</p>
+            </div>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-search"></i>
+                        <span class="step-number">1</span>
+                    </div>
+                    <h3>Browse Categories</h3>
+                    <p>Explore different worker categories like painters, cleaners, cooks, and more from Mangaluru.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-user-check"></i>
+                        <span class="step-number">2</span>
+                    </div>
+                    <h3>Choose a Worker</h3>
+                    <p>View worker profiles with photos, descriptions, and contact details to find the perfect match.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">
+                        <i class="fas fa-phone-alt"></i>
+                        <span class="step-number">3</span>
+                    </div>
+                    <h3>Contact Directly</h3>
+                    <p>Call or message the worker directly to discuss your requirements and get the job done.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- For Workers CTA -->
+    <section class="section cta-section">
+        <div class="container">
+            <div class="cta-grid">
+                <div class="cta-card cta-worker">
+                    <div class="cta-icon"><i class="fas fa-hard-hat"></i></div>
+                    <h3>Are You a Worker?</h3>
+                    <p>Register yourself and get discovered by people who need your skills. It's free and easy!</p>
+                    <a href="workers.html#addWorker" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Register as Worker
+                    </a>
+                </div>
+                <div class="cta-card cta-owner">
+                    <div class="cta-icon"><i class="fas fa-building"></i></div>
+                    <h3>Need Workers?</h3>
+                    <p>Post your job requirements and let skilled workers find you. Reach the right people fast!</p>
+                    <a href="owners.html" class="btn btn-secondary">
+                        <i class="fas fa-bullhorn"></i> Post a Job
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">
+                        <i class="fas fa-hands-helping"></i>
+                        <span>Mangaluru<strong>Workers</strong></span>
+                    </div>
+                    <p>Connecting skilled local workers with people who need them in Mangaluru and surrounding areas of Karnataka.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <a href="index.html">Home</a>
+                    <a href="workers.html">Find Workers</a>
+                    <a href="owners.html">Job Board</a>
+                </div>
+                <div class="footer-links">
+                    <h4>Categories</h4>
+                    <a href="workers.html#coconut-tree-climber">Coconut Tree Climber</a>
+                    <a href="workers.html#painter">Painter</a>
+                    <a href="workers.html#home-cleaner">Home Cleaner</a>
+                    <a href="workers.html#cook">Cook</a>
+                </div>
+                <div class="footer-contact">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-map-marker-alt"></i> Mangaluru, Karnataka, India</p>
+                    <p><i class="fas fa-envelope"></i> info@mangaluruworkers.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 MangaluruWorkers. All rights reserved. Made with ❤️ for Mangaluru</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="ai.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Show first 8 categories on home page
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('categoriesGrid');
+            const categories = getCategories().slice(0, 8);
+            categories.forEach(cat => {
+                const card = document.createElement('a');
+                card.href = `workers.html#${cat.id}`;
+                card.className = 'category-card-mini';
+                const count = getWorkersByCategory(cat.id).length;
+                card.innerHTML = `
+                    <div class="cat-icon">${cat.icon}</div>
+                    <h4>${cat.name}</h4>
+                    <span class="cat-count">${count} worker${count !== 1 ? 's' : ''}</span>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Update stats
+            const allWorkers = JSON.parse(localStorage.getItem('workers') || '[]');
+            const allJobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+            document.getElementById('workerCount').textContent = Math.max(allWorkers.length, 50) + '+';
+            document.getElementById('jobCount').textContent = Math.max(allJobs.length, 20) + '+';
+        });
+    </script>
+</body>
+</html>

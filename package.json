@@ -1,0 +1,13 @@
+{
+  "name": "mangaluru-workers-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mangaluru Workers Hub - Local workers directory and owner job board with AI assistant for Mangaluru, Karnataka",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
